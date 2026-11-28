@@ -28,6 +28,9 @@ jobs:
       - name: Run tests
         run: bun run test:ci
 
+      - name: Run integration test
+        run: bun run test:integration
+
   publish:
     runs-on: ubuntu-latest
     needs: build-and-test

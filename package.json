@@ -25,10 +25,11 @@
 		"typecheck": "bun run --bun tsc --noEmit",
 		"test": "bun test",
 		"test:ci": "node -e \"const fs=require('fs');const path=require('path');let found=false;const walk=(d)=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name==='node_modules'||e.name==='.git')continue;const p=path.join(d,e.name);if(e.isDirectory()){walk(p);if(found)return;}else if(/(\\.test\\.|\\.spec\\.|_test_|_spec_)/.test(e.name)){found=true;return;}}};walk('.');if(found){require('child_process').execSync('bun test',{stdio:'inherit'});}else{console.log('No test files found; skipping tests.');}\"",
+		"test:integration": "bun run integration-test.ts",
 		"lint:text": "textlint \"**/*.{md,txt}\"",
 		"lint:prose": "vale .",
 		"lint:docs": "bun run lint:text && bun run lint:prose",
-		"prepublishOnly": "bun run typecheck && bun run test:ci",
+		"prepublishOnly": "bun run typecheck && bun run test:ci && bun run test:integration",
 		"dev": "bun run main.ts"
 	},
 	"keywords": [
@@ -67,3 +68,4 @@
 		"@jti/vale"
 	]
 }
+

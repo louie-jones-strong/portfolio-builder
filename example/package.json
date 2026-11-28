@@ -1,0 +1,14 @@
+{
+	"name": "my-portfolio",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "portfolio-builder",
+		"build:clean": "portfolio-builder --clean",
+		"build:release": "portfolio-builder --release"
+	},
+	"dependencies": {
+		"@louie-jones-strong/portfolio-builder": "^1.0.7"
+	}
+}

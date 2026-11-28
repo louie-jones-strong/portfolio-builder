@@ -76,6 +76,10 @@ Notes:
 - `valeTarget: "docs"` tells Vale to lint only the `docs` folder, so root `.md` files are not linted by Vale.
 
 
+## Starter Project
+
+To start a new portfolio, copy the [starter-portfolio/](starter-portfolio/) folder and follow its readme. It contains example config files, templates and styles that match the structure below.
+
 ## Project Structure
 
 Your portfolio project should have this structure:

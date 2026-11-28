@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title><%= CVConfig.Name %> - CV</title>
+	<link rel="stylesheet" href="Public/css/Optional/CV.css">
+</head>
+<body>
+	<header>
+		<h1><%= CVConfig.Name %></h1>
+		<h2><%= CVConfig.Title %></h2>
+		<p class="contact">
+			<%= SiteConfig.ContactLinks.Email %> | <%= SiteConfig.HostURL %>
+		</p>
+	</header>
+
+	<section>
+		<h3>Summary</h3>
+		<p><%= CVConfig.Summary %></p>
+	</section>
+
+	<section>
+		<h3>Experience</h3>
+		<% for (const job of CVConfig.Experience) { %>
+			<div class="entry">
+				<h4><%= job.Role %> &middot; <%= job.Company %></h4>
+				<p class="meta"><%= job.StartDate %> &ndash; <%= job.EndDate %> | <%= job.Location %></p>
+				<ul>
+					<% for (const item of job.Highlights) { %>
+						<li><%= item %></li>
+					<% } %>
+				</ul>
+			</div>
+		<% } %>
+	</section>
+
+	<section>
+		<h3>Education</h3>
+		<% for (const edu of CVConfig.Education) { %>
+			<div class="entry">
+				<h4><%= edu.Qualification %> &middot; <%= edu.Institution %></h4>
+				<p class="meta"><%= edu.StartDate %> &ndash; <%= edu.EndDate %></p>
+			</div>
+		<% } %>
+	</section>
+
+	<section>
+		<h3>Skills</h3>
+		<ul class="skills">
+			<% for (const skill of CVConfig.Skills) { %>
+				<li><i class="<%= Icons[skill] %>"></i> <%= skill %></li>
+			<% } %>
+		</ul>
+	</section>
+
+	<footer>
+		<p>Generated <%= CurrentDate %></p>
+	</footer>
+</body>
+</html>

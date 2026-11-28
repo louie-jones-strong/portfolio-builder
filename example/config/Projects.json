@@ -1,0 +1,15 @@
+{
+	"ExampleProject": {
+		"Title": "Example Project",
+		"PagePath": "projects/example-project",
+		"QuickDescription": "A short summary of what this project does and why it matters.",
+		"Timelines": [
+			{
+				"StartDate": "2024-01-01",
+				"EndDate": "2024-06-30"
+			}
+		],
+		"Skills": ["TypeScript", "Bun"],
+		"Links": []
+	}
+}

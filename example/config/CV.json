@@ -1,0 +1,27 @@
+{
+	"Name": "Your Name",
+	"Title": "Software Engineer",
+	"Summary": "A short paragraph about your background, strengths and what you are looking for.",
+	"Experience": [
+		{
+			"Role": "Software Engineer",
+			"Company": "Example Company",
+			"Location": "Remote",
+			"StartDate": "2023-01-01",
+			"EndDate": "Current",
+			"Highlights": [
+				"Describe something you built or improved.",
+				"Describe the impact it had."
+			]
+		}
+	],
+	"Education": [
+		{
+			"Qualification": "BSc Computer Science",
+			"Institution": "Example University",
+			"StartDate": "2019-09-01",
+			"EndDate": "2022-06-30"
+		}
+	],
+	"Skills": ["TypeScript", "Bun"]
+}

@@ -1,0 +1,23 @@
+{
+	"SiteName": "Your Name",
+	"Raw_ViewsFolder": "raw_docs",
+	"Output_ViewsFolder": "docs",
+	"Raw_StaticFolder": "raw_docs/Public",
+	"Output_StaticFolder": "docs/Public",
+	"HostURL": "https://your-site.com/",
+	"ContactLinks": {
+		"CVDownloadAllowed": true,
+		"Email": "you@example.com"
+	},
+	"AssetConfig": {
+		"ImageConfig": {
+			"HorizontalResolutionsGroups": [128, 256, 512, 1024],
+			"OutputFormats": ["webp", "png"]
+		},
+		"VideoConfig": {
+			"HorizontalResolutionsGroups": [1024],
+			"OutputFormats": ["mp4"]
+		},
+		"NoCopyFolders": ["css/Optional"]
+	}
+}

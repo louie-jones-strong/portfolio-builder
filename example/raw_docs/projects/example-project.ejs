@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title><%= ProjectData.Title %> | <%= PageData.SiteConfig.SiteName %></title>
+	<link rel="stylesheet" href="<%= PageData.PathToRoot %>Public/css/style.css">
+</head>
+<body>
+	<header>
+		<a href="<%= PageData.PathToRoot %>">&larr; Back</a>
+		<h1><%= ProjectData.Title %></h1>
+		<p class="meta">
+			<% if (ProjectData.StartDate) { %>
+				<%= ProjectData.StartDate %> &ndash; <%= ProjectData.EndDate %>
+			<% } %>
+			<% if (ProjectData.Duration) { %>
+				(<%= ProjectData.Duration %>)
+			<% } %>
+		</p>
+	</header>
+
+	<main>
+		<p class="summary"><%= ProjectData.QuickDescription %></p>
+
+		<% if (ProjectData.Skills && ProjectData.Skills.length > 0) { %>
+			<ul class="skills">
+				<% for (const skill of ProjectData.Skills) { %>
+					<li>
+						<i class="<%= PageData.Icons[skill] %>"></i>
+						<%= skill %>
+					</li>
+				<% } %>
+			</ul>
+		<% } %>
+
+		<% if (ProjectData.Links && ProjectData.Links.length > 0) { %>
+			<ul class="links">
+				<% for (const link of ProjectData.Links) { %>
+					<li><a href="<%= link.URL %>"><%= link.Name %></a></li>
+				<% } %>
+			</ul>
+		<% } %>
+	</main>
+
+	<footer>
+		<p>Last built <%= PageData.CurrentDate %></p>
+	</footer>
+</body>
+</html>

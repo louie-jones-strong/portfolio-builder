@@ -4,11 +4,11 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title><%= ProjectData.Title %></title>
-	<link rel="stylesheet" href="<%= PageData.PathToRoot %>Public/css/style.css">
+	<link rel="stylesheet" href="<%= PathToRoot %>Public/css/style.css">
 </head>
 <body>
 	<header>
-		<a href="<%= PageData.PathToRoot %>">&larr; Back</a>
+		<a href="<%= PathToRoot %>">&larr; Back</a>
 		<h1><%= ProjectData.Title %></h1>
 		<p class="meta">
 			<% if (ProjectData.StartDate) { %>
@@ -27,8 +27,8 @@
 			<ul class="skills">
 				<% for (const skill of ProjectData.Skills) { %>
 					<li>
-						<i class="<%= PageData.Icons[skill]?.ClassList %>"></i>
-						<%= PageData.Icons[skill]?.Label ?? skill %>
+						<i class="<%= RoleData.Icons[skill]?.ClassList %>"></i>
+						<%= RoleData.Icons[skill]?.Label ?? skill %>
 					</li>
 				<% } %>
 			</ul>
@@ -52,7 +52,7 @@
 	</main>
 
 	<footer>
-		<p>Last built <%= PageData.CurrentDate %></p>
+		<p>Last built <%= CurrentDate %></p>
 	</footer>
 </body>
 </html>

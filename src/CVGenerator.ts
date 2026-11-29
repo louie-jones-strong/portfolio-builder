@@ -4,8 +4,7 @@ import { join, dirname } from "path";
 import puppeteer from "puppeteer-core";
 
 import { Logger } from "./logger";
-
-type GenericRecord = Record<string, any>;
+import type { RoleDataFile } from "./ConfigProcessor";
 
 function findChromePath(): string | null {
 	const candidates = [
@@ -25,10 +24,7 @@ function findChromePath(): string | null {
 }
 
 export interface CVGeneratorConfig {
-	cvConfig: GenericRecord;
-	projectConfig: GenericRecord;
-	siteConfig: GenericRecord;
-	iconsConfig: GenericRecord;
+	roleData: RoleDataFile;
 	pathToRoot: string;
 	templatePath: string;
 	cssSourcePath: string;
@@ -44,10 +40,11 @@ export async function GenerateCV(config: CVGeneratorConfig): Promise<void> {
 	const html = render(
 		template,
 		{
-			CVConfig: config.cvConfig,
-			Projects: config.projectConfig,
-			Icons: config.iconsConfig,
-			SiteConfig: config.siteConfig,
+			RoleData: config.roleData,
+			CVConfig: config.roleData.Role,
+			Projects: config.roleData.Projects,
+			Icons: config.roleData.Icons,
+			SiteConfig: config.roleData.Site,
 			CurrentDate: new Date().toISOString().slice(0, 10),
 		},
 		{ filename: config.templatePath }

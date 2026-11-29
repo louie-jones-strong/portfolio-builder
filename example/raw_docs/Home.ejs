@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title><%= ProfileData.Title %></title>
-	<link rel="stylesheet" href="<%= PageData.PathToRoot %>Public/css/style.css">
+	<link rel="stylesheet" href="<%= PathToRoot %>Public/css/style.css">
 </head>
 <body>
 	<header>
@@ -16,16 +16,16 @@
 		<p class="summary"><%= ProfileData.QuickDescription %></p>
 
 		<ul class="projects">
-			<% for (const [key, project] of Object.entries(PageData.Projects)) { %>
+			<% for (const [key, project] of Object.entries(RoleData.Projects)) { %>
 				<% if (project.PagePath) { %>
-					<li><a href="<%= PageData.PathToRoot %><%= project.PagePath %>.html"><%= project.Title %></a></li>
+					<li><a href="<%= PathToRoot %><%= project.PagePath %>.html"><%= project.Title %></a></li>
 				<% } %>
 			<% } %>
 		</ul>
 	</main>
 
 	<footer>
-		<p>Last built <%= PageData.CurrentDate %></p>
+		<p>Last built <%= CurrentDate %></p>
 	</footer>
 </body>
 </html>

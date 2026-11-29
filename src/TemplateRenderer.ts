@@ -4,6 +4,7 @@ import { statSync, writeFileSync } from "fs";
 import { CompressHtml } from "./AssetProcessor";
 import { MakePathRelative, TryMakeDir } from "./utils";
 import { Logger } from "./logger";
+import type { RoleDataFile } from "./ConfigProcessor";
 
 type GenericRecord = Record<string, any>;
 
@@ -14,9 +15,7 @@ export interface TemplateConfig {
 	rawViewsFolder: string;
 	outputViewsFolder: string;
 	outputSubfolder?: string;
-	siteConfig: GenericRecord;
-	projectConfig: GenericRecord;
-	iconsConfig: GenericRecord;
+	roleData: RoleDataFile;
 	logger: Logger;
 }
 
@@ -50,16 +49,12 @@ export class TemplateRenderer {
 
 		const renderData = {
 			...pageData,
-			PageData: {
-				IsRelease: this.config.isRelease,
-				PageName: pageName,
-				PageParent: pageParent,
-				PathToRoot: pathToRoot,
-				SiteConfig: this.config.siteConfig,
-				Projects: this.config.projectConfig,
-				Icons: this.config.iconsConfig,
-				CurrentDate: new Date().toISOString().slice(0, 10),
-			},
+			RoleData: this.config.roleData,
+			IsRelease: this.config.isRelease,
+			PageName: pageName,
+			PageParent: pageParent,
+			PathToRoot: pathToRoot,
+			CurrentDate: new Date().toISOString().slice(0, 10),
 		};
 
 		await this.RenderFile(sourceFilePath, outputFilePath, renderData);

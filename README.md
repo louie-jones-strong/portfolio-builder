@@ -186,7 +186,7 @@ Each config file is checked against its JSON Schema in [schemas/](schemas/) (`Si
 
 1. **Loads Configuration** - Reads your config files and every role in `roles/`
 2. **Post-processes Data** - Calculates project durations, dates, etc.
-3. **Builds Each Role** - Resolves the role's projects, skills and bullets, then generates its CV and project pages into `docs/<role-id>/`
+3. **Builds Each Role** - Resolves the role's projects, skills and bullets, saves them as `RoleData.json`, then generates its CV and project pages from that data into `docs/<role-id>/`
 4. **Processes Assets** - Optimizes images, compiles SCSS, copies shared files
 5. **Renders Templates** - Converts EJS to HTML with your data
 6. **Copies Static Files** - Handles robots.txt, etc.
@@ -197,16 +197,12 @@ Your EJS templates have access to:
 
 ```javascript
 {
-  PageData: {
-    IsRelease: boolean,
-    PageName: string,
-    PageParent: string,
-    PathToRoot: string,  // Relative path to root "../../../"
-    SiteConfig: object,
-    Projects: object,
-    Icons: object,
-    CurrentDate: string
-  },
+  RoleData: object,  // The role's RoleData.json: { Site, Icons, Projects, Role }
+  IsRelease: boolean,
+  PageName: string,
+  PageParent: string,
+  PathToRoot: string,  // Relative path to root "../../../"
+  CurrentDate: string,
   ProjectData: object  // When rendering project pages
 }
 ```
@@ -218,7 +214,7 @@ Example template:
 <html>
 <head>
   <title><%= ProjectData.Title %></title>
-  <link rel="stylesheet" href="<%= PageData.PathToRoot %>Public/css/style.css">
+  <link rel="stylesheet" href="<%= PathToRoot %>Public/css/style.css">
 </head>
 <body>
   <h1><%= ProjectData.Title %></h1>

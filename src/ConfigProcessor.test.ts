@@ -1,5 +1,5 @@
 import { expect, test, describe } from "bun:test";
-import { BuildRoleConfig, GetRoleSiteConfig, type ProjectConfig, type RoleConfig } from "./ConfigProcessor";
+import { BuildRoleConfig, BuildRoleData, GetRoleSiteConfig, type ProjectConfig, type RoleConfig } from "./ConfigProcessor";
 
 function makeProjects(): ProjectConfig {
 	return {
@@ -92,5 +92,31 @@ describe("BuildRoleConfig", () => {
 		expect(cvConfig.ExcludedContactLinks).toBeUndefined();
 		expect(roleSiteConfig.ContactLinks).toEqual({ GitHub: "https://github.com/x" });
 		expect(siteConfig.ContactLinks.ItchIo).toBe("https://x.itch.io");
+	});
+
+	test("BuildRoleData holds the role's site, prioritized projects, icons and role data", () => {
+		const projects = makeProjects();
+		projects.Hidden = { Title: "Hidden", Timelines: [] };
+		const role: RoleConfig = {
+			JobTitle: "Engineer",
+			CVTemplate: "CV.ejs",
+			HomeTemplate: "Home.ejs",
+			ProfileKey: "Alpha",
+			PrioritizedProjects: ["Alpha"],
+			ExcludedProjects: ["Hidden"],
+			ExcludedContactLinks: ["ItchIo"],
+		};
+		const siteConfig = { HostURL: "https://example.com/", ContactLinks: { GitHub: "https://github.com/x", ItchIo: "https://x.itch.io" } };
+		const icons = { GitHub: { Label: "GitHub" } };
+
+		const roleData = BuildRoleData(siteConfig, icons, BuildRoleConfig(projects, role, "engineer"));
+
+		expect(Object.keys(roleData.Projects)).toEqual(["Alpha"]);
+		expect(roleData.Site.ContactLinks).toEqual({ GitHub: "https://github.com/x" });
+		expect(roleData.Site.HostURL).toBe("https://example.com/");
+		expect(roleData.Icons).toEqual(icons);
+		expect(roleData.Role.JobTitle).toBe("Engineer");
+		expect(roleData.Role.CVTemplate).toBe("CV.ejs");
+		expect(roleData.Role.ExcludedContactLinks).toBeUndefined();
 	});
 });

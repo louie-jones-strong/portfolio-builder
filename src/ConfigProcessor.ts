@@ -55,6 +55,13 @@ export type RoleBuildData = {
 	excludedContactLinks: string[];
 };
 
+export type RoleDataFile = {
+	Site: Record<string, any>;
+	Icons: Record<string, any>;
+	Projects: ResolvedProjectConfig;
+	Role: Record<string, unknown>;
+};
+
 export function ReadRoleConfigs(rolesDir: string): { roleId: string; config: unknown }[] {
 	if (!existsSync(rolesDir)) {
 		throw new Error(`Roles folder not found: ${rolesDir}`);
@@ -142,6 +149,20 @@ export function GetRoleSiteConfig(siteConfig: Record<string, any>, excludedConta
 	}
 
 	return { ...siteConfig, ContactLinks: contactLinks };
+}
+
+// Everything a role's build needs, saved as RoleData.json so the output can be inspected or reused.
+export function BuildRoleData(
+	siteConfig: Record<string, any>,
+	iconsConfig: Record<string, any>,
+	role: RoleBuildData
+): RoleDataFile {
+	return {
+		Site: GetRoleSiteConfig(siteConfig, role.excludedContactLinks),
+		Icons: iconsConfig,
+		Projects: role.projectConfig,
+		Role: { ...role.cvConfig, CVTemplate: role.cvTemplate, HomeTemplate: role.homeTemplate },
+	};
 }
 
 export function PostProcessProjectConfig(projectConfig: ResolvedProjectConfig): void {

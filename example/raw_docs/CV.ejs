@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
-	<title><%= CVConfig.Name %> - CV</title>
+	<title><%= Projects[CVConfig.ProfileKey].Title %> - CV</title>
 	<link rel="stylesheet" href="Public/css/Optional/CV.css">
 </head>
 <body>
+	<% const profile = Projects[CVConfig.ProfileKey]; %>
+	<% const sections = [
+		["Work Experience", CVConfig.WorkProjects],
+		["Education", CVConfig.EducationProjects],
+		["Personal Projects", CVConfig.PersonalProjects],
+	]; %>
 	<header>
-		<h1><%= CVConfig.Name %></h1>
-		<h2><%= CVConfig.Title %></h2>
+		<h1><%= profile.Title %></h1>
+		<h2><%= CVConfig.JobTitle %></h2>
 		<p class="contact">
 			<%= SiteConfig.ContactLinks.Email %> | <%= SiteConfig.HostURL %>
 		</p>
@@ -16,42 +22,37 @@
 
 	<section>
 		<h3>Summary</h3>
-		<p><%= CVConfig.Summary %></p>
+		<p><%= profile.FullDescription || profile.QuickDescription %></p>
 	</section>
 
-	<section>
-		<h3>Experience</h3>
-		<% for (const job of CVConfig.Experience) { %>
-			<div class="entry">
-				<h4><%= job.Role %> &middot; <%= job.Company %></h4>
-				<p class="meta"><%= job.StartDate %> &ndash; <%= job.EndDate %> | <%= job.Location %></p>
-				<ul>
-					<% for (const item of job.Highlights) { %>
-						<li><%= item %></li>
-					<% } %>
-				</ul>
-			</div>
+	<% for (const [heading, keys] of sections) { %>
+		<% if (keys && keys.length > 0) { %>
+			<section>
+				<h3><%= heading %></h3>
+				<% for (const key of keys) { %>
+					<% const project = Projects[key]; %>
+					<div class="entry">
+						<h4><%= project.Title %></h4>
+						<p class="meta"><%= project.QuickDescription %></p>
+						<% if (project.Timelines && project.Timelines.length > 0) { %>
+							<p class="meta">
+								<% for (const timeline of project.Timelines) { %>
+									<%= timeline.StartDate %> &ndash; <%= timeline.EndDate %><br>
+								<% } %>
+							</p>
+						<% } %>
+						<% if (project.Skills && project.Skills.length > 0) { %>
+							<ul class="skills">
+								<% for (const skill of project.Skills) { %>
+									<li><i class="<%= Icons[skill]?.ClassList %>"></i> <%= Icons[skill]?.Label ?? skill %></li>
+								<% } %>
+							</ul>
+						<% } %>
+					</div>
+				<% } %>
+			</section>
 		<% } %>
-	</section>
-
-	<section>
-		<h3>Education</h3>
-		<% for (const edu of CVConfig.Education) { %>
-			<div class="entry">
-				<h4><%= edu.Qualification %> &middot; <%= edu.Institution %></h4>
-				<p class="meta"><%= edu.StartDate %> &ndash; <%= edu.EndDate %></p>
-			</div>
-		<% } %>
-	</section>
-
-	<section>
-		<h3>Skills</h3>
-		<ul class="skills">
-			<% for (const skill of CVConfig.Skills) { %>
-				<li><i class="<%= Icons[skill] %>"></i> <%= skill %></li>
-			<% } %>
-		</ul>
-	</section>
+	<% } %>
 
 	<footer>
 		<p>Generated <%= CurrentDate %></p>

@@ -18,6 +18,7 @@
 	"files": [
 		"main.ts",
 		"src/**/*.ts",
+		"schemas/**/*.json",
 		"lint-config/**/*",
 		"README.md"
 	],
@@ -45,11 +46,12 @@
 	],
 	"license": "MIT",
 	"dependencies": {
-		"ejs": "^3.1.10",
 		"@jti/vale": "^1.2.1",
+		"ajv": "^8.20.0",
+		"ejs": "^3.1.10",
+		"puppeteer-core": "^24.37.5",
 		"sass": "^1.55.0",
 		"sharp": "^0.31.0",
-		"puppeteer-core": "^24.37.5",
 		"textlint": "^15.7.1",
 		"textlint-rule-common-misspellings": "^1.0.1",
 		"textlint-rule-no-dead-link": "^6.2.3",
@@ -68,4 +70,3 @@
 		"@jti/vale"
 	]
 }
-

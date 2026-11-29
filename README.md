@@ -147,7 +147,7 @@ your-portfolio/
       }
     ],
     "Skills": ["TypeScript", "Bun"],
-    "Links": []
+    "Links": {}
   }
 }
 ```
@@ -156,11 +156,27 @@ your-portfolio/
 
 ```json
 {
-  "GitHub": "fab fa-github",
-  "LinkedIn": "fab fa-linkedin",
-  "TypeScript": "fab fa-js"
+  "GitHub": {
+    "IconPath": "Public/Assets/Icons/github",
+    "Label": "GitHub",
+    "ClassList": "fab fa-github"
+  },
+  "LinkedIn": {
+    "IconPath": "Public/Assets/Icons/linkedin",
+    "Label": "LinkedIn",
+    "ClassList": "fab fa-linkedin"
+  },
+  "TypeScript": {
+    "IconPath": "Public/Assets/Icons/typescript",
+    "Label": "TypeScript",
+    "ClassList": "fab fa-js"
+  }
 }
 ```
+
+### Validation
+
+Each config file is checked against its JSON Schema in [schemas/](schemas/) (`Site.schema.json`, `Projects.schema.json`, `Icons.schema.json`, `CV.schema.json`) before the build starts. If a file doesn't match, the build stops and every problem is logged with its path, for example `Projects.json /ExampleProject must have required property 'Timelines'`. Unknown keys are rejected, so only keys defined in the schemas can be used.
 
 
 ## How It Works
@@ -198,7 +214,7 @@ Example template:
 <!DOCTYPE html>
 <html>
 <head>
-  <title><%= PageData.SiteConfig.SiteName %></title>
+  <title><%= ProjectData.Title %></title>
   <link rel="stylesheet" href="<%= PageData.PathToRoot %>Public/css/style.css">
 </head>
 <body>

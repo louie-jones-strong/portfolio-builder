@@ -1,0 +1,42 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Icons Configuration Schema",
+	"description": "Schema for Icons.json - Defines icon mappings for skills and technologies",
+	"type": "object",
+	"additionalProperties": {
+		"type": "object",
+		"required": ["IconPath", "Label"],
+		"properties": {
+			"IconPath": {
+				"type": "string",
+				"description": "Relative path to the icon asset without file extension",
+				"examples": ["Public/Assets/Icons/unity", "Public/Assets/Icons/python"]
+			},
+			"Label": {
+				"type": "string",
+				"description": "Display label for the icon/skill",
+				"examples": ["Unity", "Python", "Java Script"]
+			},
+			"ClassList": {
+				"type": "string",
+				"description": "CSS classes to apply to the icon element",
+				"examples": ["greyScale", ""]
+			}
+		},
+		"additionalProperties": false
+	},
+	"examples": [
+		{
+			"Python": {
+				"IconPath": "Public/Assets/Icons/python",
+				"Label": "Python",
+				"ClassList": ""
+			},
+			"Unity": {
+				"IconPath": "Public/Assets/Icons/unity",
+				"Label": "Unity",
+				"ClassList": "greyScale"
+			}
+		}
+	]
+}

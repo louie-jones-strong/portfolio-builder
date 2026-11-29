@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title><%= ProjectData.Title %> | <%= PageData.SiteConfig.SiteName %></title>
+	<title><%= ProjectData.Title %></title>
 	<link rel="stylesheet" href="<%= PageData.PathToRoot %>Public/css/style.css">
 </head>
 <body>
@@ -27,17 +27,17 @@
 			<ul class="skills">
 				<% for (const skill of ProjectData.Skills) { %>
 					<li>
-						<i class="<%= PageData.Icons[skill] %>"></i>
-						<%= skill %>
+						<i class="<%= PageData.Icons[skill]?.ClassList %>"></i>
+						<%= PageData.Icons[skill]?.Label ?? skill %>
 					</li>
 				<% } %>
 			</ul>
 		<% } %>
 
-		<% if (ProjectData.Links && ProjectData.Links.length > 0) { %>
+		<% if (ProjectData.Links && Object.keys(ProjectData.Links).length > 0) { %>
 			<ul class="links">
-				<% for (const link of ProjectData.Links) { %>
-					<li><a href="<%= link.URL %>"><%= link.Name %></a></li>
+				<% for (const [name, url] of Object.entries(ProjectData.Links)) { %>
+					<li><a href="<%= url %>"><%= name %></a></li>
 				<% } %>
 			</ul>
 		<% } %>

@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { PortfolioBuilder } from "./src/PortfolioBuilder";
+import { ValidateConfig, type ConfigFileName } from "./src/ConfigValidator";
 import { Logger } from "./src/logger";
 
 const logger = new Logger({
@@ -52,13 +53,23 @@ function parseCliArgs(): CliConfig {
 	return config;
 }
 
-function loadJsonConfig(path: string): any {
+function loadJsonConfig(path: string, fileName: ConfigFileName): any {
 	if (!existsSync(path)) {
 		logger.error(`Config file not found: ${path}`);
 		logger.error("Make sure your config directory contains all required files.");
 		process.exit(1);
 	}
-	return JSON.parse(readFileSync(path, "utf-8"));
+
+	const config = JSON.parse(readFileSync(path, "utf-8"));
+	const errors = ValidateConfig(fileName, config);
+	if (errors.length > 0) {
+		logger.error(`Config file failed schema validation: ${path}`);
+		for (const error of errors) {
+			logger.error(`  ${error}`);
+		}
+		process.exit(1);
+	}
+	return config;
 }
 
 async function main() {
@@ -81,14 +92,14 @@ async function main() {
 
 	// Load configuration files
 	try {
-		const siteConfig = loadJsonConfig(join(configDir, "Site.json"));
-		const projectConfig = loadJsonConfig(join(configDir, "Projects.json"));
-		const iconsConfig = loadJsonConfig(join(configDir, "Icons.json"));
+		const siteConfig = loadJsonConfig(join(configDir, "Site.json"), "Site.json");
+		const projectConfig = loadJsonConfig(join(configDir, "Projects.json"), "Projects.json");
+		const iconsConfig = loadJsonConfig(join(configDir, "Icons.json"), "Icons.json");
 
 		let cvConfig;
 		const cvConfigPath = join(configDir, "CV.json");
 		if (existsSync(cvConfigPath)) {
-			cvConfig = loadJsonConfig(cvConfigPath);
+			cvConfig = loadJsonConfig(cvConfigPath, "CV.json");
 		}
 
 		// Create and run builder

@@ -1,7 +1,27 @@
 {
-	"GitHub": "fab fa-github",
-	"LinkedIn": "fab fa-linkedin",
-	"Email": "fas fa-envelope",
-	"TypeScript": "fab fa-js",
-	"Bun": "fas fa-bolt"
+	"GitHub": {
+		"IconPath": "Public/Assets/Icons/github",
+		"Label": "GitHub",
+		"ClassList": "fab fa-github"
+	},
+	"LinkedIn": {
+		"IconPath": "Public/Assets/Icons/linkedin",
+		"Label": "LinkedIn",
+		"ClassList": "fab fa-linkedin"
+	},
+	"Email": {
+		"IconPath": "Public/Assets/Icons/email",
+		"Label": "Email",
+		"ClassList": "fas fa-envelope"
+	},
+	"TypeScript": {
+		"IconPath": "Public/Assets/Icons/typescript",
+		"Label": "TypeScript",
+		"ClassList": "fab fa-js"
+	},
+	"Bun": {
+		"IconPath": "Public/Assets/Icons/bun",
+		"Label": "Bun",
+		"ClassList": "fas fa-bolt"
+	}
 }

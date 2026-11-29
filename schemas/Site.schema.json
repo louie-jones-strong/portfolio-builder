@@ -1,0 +1,159 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Site Configuration Schema",
+	"description": "Schema for Site.json - Defines site-wide settings, paths, and asset configuration",
+	"type": "object",
+	"required": ["Raw_ViewsFolder", "Output_ViewsFolder", "Raw_StaticFolder", "Output_StaticFolder", "HostURL"],
+	"properties": {
+		"Raw_ViewsFolder": {
+			"type": "string",
+			"description": "Path to raw/template view files (EJS templates)",
+			"examples": ["raw_docs"]
+		},
+		"Output_ViewsFolder": {
+			"type": "string",
+			"description": "Path to compiled/output view files (HTML)",
+			"examples": ["docs"]
+		},
+		"Raw_StaticFolder": {
+			"type": "string",
+			"description": "Path to raw static assets",
+			"examples": ["raw_docs/Public"]
+		},
+		"Output_StaticFolder": {
+			"type": "string",
+			"description": "Path to processed static assets output",
+			"examples": ["docs/Public"]
+		},
+		"HostURL": {
+			"type": "string",
+			"format": "uri",
+			"description": "Base URL where the site is hosted",
+			"examples": ["https://louie-jones-strong.github.io/"]
+		},
+		"DefaultThumbnail": {
+			"type": "string",
+			"description": "Default thumbnail path for projects without custom thumbnails",
+			"examples": ["Public/Assets/PortfolioProject/Thumbnail"]
+		},
+		"ContactLinks": {
+			"type": "object",
+			"description": "Contact and social media links",
+			"properties": {
+				"LinkedIn": {
+					"type": ["string", "null"],
+					"format": "uri",
+					"description": "LinkedIn profile URL"
+				},
+				"GitHub": {
+					"type": ["string", "null"],
+					"format": "uri",
+					"description": "GitHub profile URL"
+				},
+				"ItchIo": {
+					"type": ["string", "null"],
+					"format": "uri",
+					"description": "Itch.io profile URL"
+				},
+				"Instagram": {
+					"type": ["string", "null"],
+					"format": "uri",
+					"description": "Instagram profile URL"
+				},
+				"Twitter": {
+					"type": ["string", "null"],
+					"format": "uri",
+					"description": "Twitter/X profile URL"
+				},
+				"Email": {
+					"type": ["string", "null"],
+					"format": "email",
+					"description": "Contact email address"
+				},
+				"LeetCode": {
+					"type": ["string", "null"],
+					"format": "uri",
+					"description": "LeetCode profile URL"
+				},
+				"Kaggle": {
+					"type": ["string", "null"],
+					"format": "uri",
+					"description": "Kaggle profile URL"
+				},
+				"CVDownloadAllowed": {
+					"type": "boolean",
+					"description": "Whether CV download is allowed"
+				}
+			},
+			"additionalProperties": false
+		},
+		"AssetConfig": {
+			"type": "object",
+			"description": "Configuration for asset processing",
+			"properties": {
+				"ImageConfig": {
+					"type": "object",
+					"description": "Image processing configuration",
+					"required": ["HorizontalResolutionsGroups", "OutputFormats"],
+					"properties": {
+						"HorizontalResolutionsGroups": {
+							"type": "array",
+							"description": "Array of horizontal resolutions to generate images at (pixels)",
+							"items": {
+								"type": "integer",
+								"minimum": 1
+							},
+							"examples": [[128, 256, 512, 1024]]
+						},
+						"OutputFormats": {
+							"type": "array",
+							"description": "Image output formats",
+							"items": {
+								"type": "string",
+								"enum": ["webp", "png", "jpg", "jpeg", "gif"]
+							},
+							"examples": [["webp", "png"]]
+						}
+					},
+					"additionalProperties": false
+				},
+				"VideoConfig": {
+					"type": "object",
+					"description": "Video processing configuration",
+					"required": ["HorizontalResolutionsGroups", "OutputFormats"],
+					"properties": {
+						"HorizontalResolutionsGroups": {
+							"type": "array",
+							"description": "Array of horizontal resolutions to generate videos at (pixels)",
+							"items": {
+								"type": "integer",
+								"minimum": 1
+							},
+							"examples": [[1024]]
+						},
+						"OutputFormats": {
+							"type": "array",
+							"description": "Video output formats",
+							"items": {
+								"type": "string",
+								"enum": ["mp4", "webm", "mov"]
+							},
+							"examples": [["mp4"]]
+						}
+					},
+					"additionalProperties": false
+				},
+				"NoCopyFolders": {
+					"type": "array",
+					"description": "Folders that should not be copied to output during build",
+					"items": {
+						"type": "string"
+					},
+					"examples": [["css/Shared"]]
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	"additionalProperties": false
+}

@@ -1,0 +1,8 @@
+{
+	"JobTitle": "Technical Writer",
+	"CVTemplate": "CV.ejs",
+	"HomeTemplate": "Home.ejs",
+	"ProfileKey": "ExampleProject",
+	"PrioritizedProjects": ["ExampleProject"],
+	"ExcludedProjects": []
+}

@@ -13,6 +13,7 @@ export interface TemplateConfig {
 	pathToRoot: string;
 	rawViewsFolder: string;
 	outputViewsFolder: string;
+	outputSubfolder?: string;
 	siteConfig: GenericRecord;
 	projectConfig: GenericRecord;
 	iconsConfig: GenericRecord;
@@ -26,9 +27,9 @@ export class TemplateRenderer {
 		this.config = config;
 	}
 
-	async BuildPage(pagePath: string, pageData: GenericRecord): Promise<void> {
+	async BuildPage(pagePath: string, pageData: GenericRecord, outputPagePath: string = pagePath): Promise<void> {
 		const sourcePath = join(this.config.pathToRoot, this.config.rawViewsFolder, pagePath);
-		const outputPath = join(this.config.pathToRoot, this.config.outputViewsFolder, pagePath);
+		const outputPath = join(this.config.pathToRoot, this.config.outputViewsFolder, this.config.outputSubfolder ?? "", outputPagePath);
 
 		const sourceFilePath = sourcePath + ".ejs";
 		const outputFilePath = outputPath + ".html";
@@ -43,7 +44,8 @@ export class TemplateRenderer {
 
 		const pageName = basename(outputFilePath, ".html");
 		const pageParent = dirname(pagePath);
-		const count = pagePath.split("/").length - 1;
+		const outputRelativePath = join(this.config.outputSubfolder ?? "", outputPagePath).replace(/\\/g, "/");
+		const count = outputRelativePath.split("/").length - 1;
 		const pathToRoot = "../".repeat(count);
 
 		const renderData = {

@@ -6,6 +6,8 @@
 import { existsSync, readFileSync, rmSync } from "fs";
 import { join } from "path";
 import { PortfolioBuilder } from "./src/PortfolioBuilder";
+import { ValidateRoles } from "./src/ConfigValidator";
+import { BuildRoles, ReadRoleConfigs } from "./src/ConfigProcessor";
 import { Logger } from "./src/logger";
 
 const logger = new Logger({ consoleMinLevel: "info", fileMinLevel: "debug" });
@@ -26,7 +28,7 @@ async function main() {
 	const siteConfigPath = join(examplePath, "config", "Site.json");
 	const projectConfigPath = join(examplePath, "config", "Projects.json");
 	const iconsConfigPath = join(examplePath, "config", "Icons.json");
-	const cvConfigPath = join(examplePath, "config", "CV.json");
+	const rolesPath = join(examplePath, "config", "roles");
 
 	if (!existsSync(siteConfigPath)) {
 		logger.error(`Site.json not found at ${siteConfigPath}`);
@@ -36,10 +38,18 @@ async function main() {
 	const siteConfig = JSON.parse(readFileSync(siteConfigPath, "utf-8"));
 	const projectConfig = JSON.parse(readFileSync(projectConfigPath, "utf-8"));
 	const iconsConfig = JSON.parse(readFileSync(iconsConfigPath, "utf-8"));
-	const cvConfig = existsSync(cvConfigPath) ? JSON.parse(readFileSync(cvConfigPath, "utf-8")) : undefined;
+
+	const roleFiles = ReadRoleConfigs(rolesPath);
+	const roleErrors = ValidateRoles(projectConfig, roleFiles, siteConfig.DefaultRole);
+	if (roleErrors.length > 0) {
+		logger.error(`Example role configs failed validation:\n${roleErrors.join("\n")}`);
+		process.exit(1);
+	}
+	const roles = BuildRoles(projectConfig, roleFiles);
 
 	logger.info(`Loaded configuration from ${examplePath}`);
 	logger.info(`Projects found: ${Object.keys(projectConfig).length}`);
+	logger.info(`Roles found: ${roles.map((role) => role.id).join(", ")}`);
 
 	// Create builder
 	const builder = new PortfolioBuilder({
@@ -53,9 +63,8 @@ async function main() {
 		rawStaticFolder: siteConfig.Raw_StaticFolder,
 		outputStaticFolder: siteConfig.Output_StaticFolder,
 		siteConfig,
-		projectConfig,
 		iconsConfig,
-		cvConfig,
+		roles,
 		logger,
 	});
 

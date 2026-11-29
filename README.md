@@ -88,9 +88,10 @@ Your portfolio project should have this structure:
 your-portfolio/
 ├── config/              # Configuration files
 │   ├── Site.json       # Site settings (required)
-│   ├── Projects.json   # Project data (required)
+│   ├── Projects.json   # Project data, incl. BulletPoints and per-role Roles overrides (required)
 │   ├── Icons.json      # Icon mappings (required)
-│   └── CV.json         # CV data (optional)
+│   └── roles/          # One JSON file per role (CV and project filtering rules)
+│       └── software-engineer.json
 ├── raw_docs/           # Source templates
 │   ├── index.ejs
 │   ├── CV.ejs          # If using CV generation
@@ -98,7 +99,9 @@ your-portfolio/
 │       ├── css/
 │       ├── js/
 │       └── Assets/
-├── docs/               # Build output (generated)
+├── docs/               # Build output (generated, one subfolder per role)
+│   ├── <role-id>/      # e.g. software-engineer/CV.html, CV.pdf, projects/*.html
+│   └── Public/         # Shared static assets
 └── build-tools/        # This tool (portfolio-builder)
 ```
 
@@ -176,15 +179,15 @@ your-portfolio/
 
 ### Validation
 
-Each config file is checked against its JSON Schema in [schemas/](schemas/) (`Site.schema.json`, `Projects.schema.json`, `Icons.schema.json`, `CV.schema.json`) before the build starts. If a file doesn't match, the build stops and every problem is logged with its path, for example `Projects.json /ExampleProject must have required property 'Timelines'`. Unknown keys are rejected, so only keys defined in the schemas can be used.
+Each config file is checked against its JSON Schema in [schemas/](schemas/) (`Site.schema.json`, `Projects.schema.json`, `Icons.schema.json`, `Role.schema.json`) before the build starts. Role files are also checked against the projects: every project must be in exactly one of a role's `PrioritizedProjects` or `ExcludedProjects`, and each listed project key must exist. If a file doesn't match, a warning is logged with every problem and its path, for example `Projects.json /ExampleProject must have required property 'Timelines'`, and the build continues. Reference errors (such as a project missing from a role's `PrioritizedProjects` and `ExcludedProjects`, or an unknown project key) still stop the build. Unknown keys in `Projects.json` and the other config files are rejected; role files accept extra keys, which are passed to the CV template. A role's optional `ExcludedContactLinks` hides the listed `ContactLinks` keys (for example `ItchIo`) from that role's pages and CV, and the build copies `Site.json` with those links removed for that role only.
 
 
 ## How It Works
 
-1. **Loads Configuration** - Reads your config files
+1. **Loads Configuration** - Reads your config files and every role in `roles/`
 2. **Post-processes Data** - Calculates project durations, dates, etc.
-3. **Generates CV** (if enabled) - Creates HTML and PDF from template
-4. **Processes Assets** - Optimizes images, compiles SCSS, copies files
+3. **Builds Each Role** - Resolves the role's projects, skills and bullets, then generates its CV and project pages into `docs/<role-id>/`
+4. **Processes Assets** - Optimizes images, compiles SCSS, copies shared files
 5. **Renders Templates** - Converts EJS to HTML with your data
 6. **Copies Static Files** - Handles robots.txt, etc.
 

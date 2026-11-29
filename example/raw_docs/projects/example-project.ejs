@@ -34,6 +34,14 @@
 			</ul>
 		<% } %>
 
+		<% if (ProjectData.BulletPoints && ProjectData.BulletPoints.length > 0) { %>
+			<ul class="bullets">
+				<% for (const bullet of ProjectData.BulletPoints) { %>
+					<li><%= bullet.Text %></li>
+				<% } %>
+			</ul>
+		<% } %>
+
 		<% if (ProjectData.Links && Object.keys(ProjectData.Links).length > 0) { %>
 			<ul class="links">
 				<% for (const [name, url] of Object.entries(ProjectData.Links)) { %>

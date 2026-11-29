@@ -7,11 +7,6 @@
 </head>
 <body>
 	<% const profile = Projects[CVConfig.ProfileKey]; %>
-	<% const sections = [
-		["Work Experience", CVConfig.WorkProjects],
-		["Education", CVConfig.EducationProjects],
-		["Personal Projects", CVConfig.PersonalProjects],
-	]; %>
 	<header>
 		<h1><%= profile.Title %></h1>
 		<h2><%= CVConfig.JobTitle %></h2>
@@ -25,34 +20,37 @@
 		<p><%= profile.FullDescription || profile.QuickDescription %></p>
 	</section>
 
-	<% for (const [heading, keys] of sections) { %>
-		<% if (keys && keys.length > 0) { %>
-			<section>
-				<h3><%= heading %></h3>
-				<% for (const key of keys) { %>
-					<% const project = Projects[key]; %>
-					<div class="entry">
-						<h4><%= project.Title %></h4>
-						<p class="meta"><%= project.QuickDescription %></p>
-						<% if (project.Timelines && project.Timelines.length > 0) { %>
-							<p class="meta">
-								<% for (const timeline of project.Timelines) { %>
-									<%= timeline.StartDate %> &ndash; <%= timeline.EndDate %><br>
-								<% } %>
-							</p>
+	<section>
+		<h3>Projects</h3>
+		<% for (const key of CVConfig.PrioritizedProjects) { %>
+			<% const project = Projects[key]; %>
+			<div class="entry">
+				<h4><%= project.Title %></h4>
+				<p class="meta"><%= project.QuickDescription %></p>
+				<% if (project.Timelines && project.Timelines.length > 0) { %>
+					<p class="meta">
+						<% for (const timeline of project.Timelines) { %>
+							<%= timeline.StartDate %> &ndash; <%= timeline.EndDate %><br>
 						<% } %>
-						<% if (project.Skills && project.Skills.length > 0) { %>
-							<ul class="skills">
-								<% for (const skill of project.Skills) { %>
-									<li><i class="<%= Icons[skill]?.ClassList %>"></i> <%= Icons[skill]?.Label ?? skill %></li>
-								<% } %>
-							</ul>
-						<% } %>
-					</div>
+					</p>
 				<% } %>
-			</section>
+				<% if (project.Skills && project.Skills.length > 0) { %>
+					<ul class="skills">
+						<% for (const skill of project.Skills) { %>
+							<li><i class="<%= Icons[skill]?.ClassList %>"></i> <%= Icons[skill]?.Label ?? skill %></li>
+						<% } %>
+					</ul>
+				<% } %>
+				<% if (project.BulletPoints && project.BulletPoints.length > 0) { %>
+					<ul class="bullets">
+						<% for (const bullet of project.BulletPoints) { %>
+							<li><%= bullet.Text %></li>
+						<% } %>
+					</ul>
+				<% } %>
+			</div>
 		<% } %>
-	<% } %>
+	</section>
 
 	<footer>
 		<p>Generated <%= CurrentDate %></p>

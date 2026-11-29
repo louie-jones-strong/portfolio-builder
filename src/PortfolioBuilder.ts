@@ -2,12 +2,16 @@ import { join } from "path";
 import { rmSync, existsSync } from "fs";
 import { TemplateRenderer } from "./TemplateRenderer";
 import { AssetProcessor } from "./AssetProcessor";
-import { TryMakeDir } from "./utils";
-import { PostProcessProjectConfig } from "./ConfigProcessor";
+import { TryMakeDir, RemoveExtension } from "./utils";
 import { GenerateCV } from "./CVGenerator";
 import { Logger } from "./logger";
+import { GetRoleSiteConfig, type RoleBuildData } from "./ConfigProcessor";
 
 type GenericRecord = Record<string, any>;
+
+export interface PortfolioRole extends RoleBuildData {
+	id: string;
+}
 
 export interface PortfolioConfig {
 	isRelease: boolean;
@@ -20,35 +24,17 @@ export interface PortfolioConfig {
 	rawStaticFolder: string;
 	outputStaticFolder: string;
 	siteConfig: GenericRecord;
-	projectConfig: GenericRecord;
 	iconsConfig: GenericRecord;
-	cvConfig?: GenericRecord;
+	roles: PortfolioRole[];
 	logger: Logger;
 }
 
 export class PortfolioBuilder {
 	private readonly config: PortfolioConfig;
-	private readonly templateRenderer: TemplateRenderer;
 	private readonly assetProcessor: AssetProcessor;
 
 	constructor(config: PortfolioConfig) {
 		this.config = config;
-
-		// Post-process project config
-		PostProcessProjectConfig(this.config.projectConfig);
-
-		// Initialize processors
-		this.templateRenderer = new TemplateRenderer({
-			isRelease: config.isRelease,
-			compress: config.compress,
-			pathToRoot: config.pathToRoot,
-			rawViewsFolder: config.rawViewsFolder,
-			outputViewsFolder: config.outputViewsFolder,
-			siteConfig: config.siteConfig,
-			projectConfig: config.projectConfig,
-			iconsConfig: config.iconsConfig,
-			logger: config.logger,
-		});
 
 		this.assetProcessor = new AssetProcessor(
 			config.compress,
@@ -72,33 +58,40 @@ export class PortfolioBuilder {
 		const outputPath = join(this.config.pathToRoot, this.config.outputViewsFolder);
 		TryMakeDir(outputPath);
 
-		// Generate CV if enabled
-		if (this.config.cvConfig && this.config.siteConfig.ContactLinks?.CVDownloadAllowed) {
-			await this.BuildCV();
-		}
-
 		// Build assets if static folder is not a subfolder of views
 		if (!this.config.rawStaticFolder.includes(this.config.rawViewsFolder)) {
 			this.BuildAssets();
 		}
 
-		// Build pages
-		await this.BuildPages();
+		for (const role of this.config.roles) {
+			await this.BuildRole(role, role.id);
+
+			if (role.id === this.config.siteConfig.DefaultRole) {
+				await this.BuildRole(role, "");
+			}
+		}
 
 		// Copy non-EJS files from views folder
 		this.CopyNonEJSFiles();
 	}
 
-	private async BuildCV(): Promise<void> {
-		if (!this.config.cvConfig) {
-			return;
+	private async BuildRole(role: PortfolioRole, outputSubfolder: string): Promise<void> {
+		const roleOutputFolder = join(this.config.outputViewsFolder, outputSubfolder);
+		this.config.logger.info(`Building role "${role.id}" to "${roleOutputFolder}"...`);
+
+		if (this.config.siteConfig.ContactLinks?.CVDownloadAllowed) {
+			await this.BuildCV(role, roleOutputFolder);
 		}
 
+		await this.BuildPages(role, outputSubfolder);
+	}
+
+	private async BuildCV(role: PortfolioRole, roleOutputFolder: string): Promise<void> {
 		this.config.logger.info("Generating CV...");
 
-		const cvHtmlPath = join(this.config.pathToRoot, this.config.outputViewsFolder, "CV.html");
-		const cvPdfPath = join(this.config.pathToRoot, this.config.outputViewsFolder, "CV.pdf");
-		const templatePath = join(this.config.pathToRoot, this.config.rawViewsFolder, "CV.ejs");
+		const cvHtmlPath = join(this.config.pathToRoot, roleOutputFolder, "CV.html");
+		const cvPdfPath = join(this.config.pathToRoot, roleOutputFolder, "CV.pdf");
+		const templatePath = join(this.config.pathToRoot, this.config.rawViewsFolder, role.cvTemplate);
 		const cssSourcePath = join(
 			this.config.pathToRoot,
 			this.config.rawViewsFolder,
@@ -108,10 +101,12 @@ export class PortfolioBuilder {
 			"CV.css"
 		);
 
+		const roleSiteConfig = GetRoleSiteConfig(this.config.siteConfig, role.excludedContactLinks);
+
 		await GenerateCV({
-			cvConfig: this.config.cvConfig,
-			projectConfig: this.config.projectConfig,
-			siteConfig: this.config.siteConfig,
+			cvConfig: role.cvConfig,
+			projectConfig: role.projectConfig,
+			siteConfig: roleSiteConfig,
 			iconsConfig: this.config.iconsConfig,
 			pathToRoot: this.config.pathToRoot,
 			templatePath,
@@ -131,19 +126,37 @@ export class PortfolioBuilder {
 		this.assetProcessor.HandleFolder(sourcePath, outputPath);
 	}
 
-	private async BuildPages(): Promise<void> {
+	private async BuildPages(role: PortfolioRole, outputSubfolder: string): Promise<void> {
 		this.config.logger.info("Building Pages...");
 
+		const templateRenderer = new TemplateRenderer({
+			isRelease: this.config.isRelease,
+			compress: this.config.compress,
+			pathToRoot: this.config.pathToRoot,
+			rawViewsFolder: this.config.rawViewsFolder,
+			outputViewsFolder: this.config.outputViewsFolder,
+			outputSubfolder,
+			siteConfig: GetRoleSiteConfig(this.config.siteConfig, role.excludedContactLinks),
+			projectConfig: role.projectConfig,
+			iconsConfig: this.config.iconsConfig,
+			logger: this.config.logger,
+		});
+
 		// Build project pages
-		for (const projectKey of Object.keys(this.config.projectConfig)) {
-			const project = this.config.projectConfig[projectKey];
+		for (const projectKey of Object.keys(role.projectConfig)) {
+			const project = role.projectConfig[projectKey];
 			const pagePath = project.PagePath;
 
 			if (pagePath != null) {
 				const pageData = { ProjectData: project };
-				await this.templateRenderer.BuildPage(pagePath, pageData);
+				await templateRenderer.BuildPage(pagePath, pageData);
 			}
 		}
+
+		// Build the role's home page as index.html
+		const profileKey = role.cvConfig.ProfileKey as string;
+		const homeData = { JobTitle: role.cvConfig.JobTitle, ProfileData: role.projectConfig[profileKey] };
+		await templateRenderer.BuildPage(RemoveExtension(role.homeTemplate), homeData, "index");
 	}
 
 	private CopyNonEJSFiles(): void {

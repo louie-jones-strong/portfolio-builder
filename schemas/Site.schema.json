@@ -31,6 +31,11 @@
 			"description": "Base URL where the site is hosted",
 			"examples": ["https://louie-jones-strong.github.io/"]
 		},
+		"DefaultRole": {
+			"type": "string",
+			"description": "Role id (a file name in config/roles without .json) whose CV and project pages are also built at the site root",
+			"examples": ["software-engineer"]
+		},
 		"DefaultThumbnail": {
 			"type": "string",
 			"description": "Default thumbnail path for projects without custom thumbnails",

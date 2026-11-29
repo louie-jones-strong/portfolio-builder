@@ -4,6 +4,7 @@
 	"Raw_StaticFolder": "raw_docs/Public",
 	"Output_StaticFolder": "docs/Public",
 	"HostURL": "https://your-site.com/",
+	"DefaultRole": "software-engineer",
 	"ContactLinks": {
 		"CVDownloadAllowed": true,
 		"Email": "you@example.com"

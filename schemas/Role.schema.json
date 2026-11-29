@@ -1,0 +1,53 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Role Configuration Schema",
+	"description": "Schema for config/roles/<role>.json. One file per role type. Chooses which projects appear in this role's site and CV, in priority order, and which contact links are hidden. Every project in Projects.json must be listed in PrioritizedProjects or ExcludedProjects. Extra keys are passed to the CV template unchanged.",
+	"type": "object",
+	"required": ["JobTitle", "CVTemplate", "HomeTemplate", "ProfileKey", "PrioritizedProjects", "ExcludedProjects"],
+	"properties": {
+		"JobTitle": {
+			"type": "string",
+			"description": "Job title shown on this role's CV",
+			"examples": ["Software Engineer", "Technical Writer"]
+		},
+		"CVTemplate": {
+			"type": "string",
+			"description": "Path to the EJS CV template for this role, relative to the raw views folder (raw_docs)",
+			"examples": ["CV.ejs", "cv-templates/Technical.ejs"]
+		},
+		"HomeTemplate": {
+			"type": "string",
+			"description": "Path to the EJS home page template for this role, relative to the raw views folder (raw_docs). Built as index.html in the role's output folder, and at the site root for the DefaultRole.",
+			"examples": ["Home.ejs", "home-templates/Technical.ejs"]
+		},
+		"ProfileKey": {
+			"type": "string",
+			"description": "Key of the project used as the profile (CV header and summary). Must be listed in PrioritizedProjects.",
+			"examples": ["Home", "ExampleProject"]
+		},
+		"PrioritizedProjects": {
+			"type": "array",
+			"description": "Project keys shown for this role, in priority order. Earlier projects are more prominent.",
+			"items": {
+				"type": "string"
+			},
+			"uniqueItems": true
+		},
+		"ExcludedProjects": {
+			"type": "array",
+			"description": "Project keys hidden from this role. Use an empty array when every project is included.",
+			"items": {
+				"type": "string"
+			}
+		},
+		"ExcludedContactLinks": {
+			"type": "array",
+			"description": "ContactLinks keys from Site.json hidden for this role's CV and pages, for example an itch.io link that only suits some projects. Email is not excluded because the CV shows it.",
+			"items": {
+				"type": "string",
+				"enum": ["LinkedIn", "GitHub", "ItchIo", "Instagram", "Twitter", "LeetCode", "Kaggle"]
+			},
+			"uniqueItems": true
+		}
+	}
+}

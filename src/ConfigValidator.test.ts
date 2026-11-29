@@ -1,7 +1,7 @@
 import { expect, test, describe } from "bun:test";
-import { readFileSync } from "fs";
+import { readFileSync, readdirSync } from "fs";
 import { join } from "path";
-import { ValidateConfig, type ConfigFileName } from "./ConfigValidator";
+import { ValidateConfig, ValidateRoleSchemas, ValidateRoles, type ConfigFileName, type RoleFile } from "./ConfigValidator";
 
 const exampleConfigDir = join(import.meta.dir, "..", "example", "config");
 
@@ -9,12 +9,21 @@ function loadExample(fileName: ConfigFileName): unknown {
 	return JSON.parse(readFileSync(join(exampleConfigDir, fileName), "utf-8"));
 }
 
+function loadExampleRoles(): RoleFile[] {
+	const rolesDir = join(exampleConfigDir, "roles");
+	return readdirSync(rolesDir).map((fileName) => ({
+		roleId: fileName.replace(/\.json$/, ""),
+		config: JSON.parse(readFileSync(join(rolesDir, fileName), "utf-8")),
+	}));
+}
+
 describe("ConfigValidator", () => {
 	test("example configs are valid", () => {
-		const fileNames: ConfigFileName[] = ["Site.json", "Projects.json", "Icons.json", "CV.json"];
+		const fileNames: ConfigFileName[] = ["Site.json", "Projects.json", "Icons.json"];
 		for (const fileName of fileNames) {
 			expect(ValidateConfig(fileName, loadExample(fileName))).toEqual([]);
 		}
+		expect(ValidateRoles(loadExample("Projects.json") as any, loadExampleRoles())).toEqual([]);
 	});
 
 	test("reports missing required Site folder settings", () => {
@@ -54,10 +63,72 @@ describe("ConfigValidator", () => {
 				QuickDescription: "A project",
 				PagePath: "projects/my-project",
 				Thumbnail: "Public/Assets/project/thumb",
-				Timelines: [{ StartDate: null, EndDate: null }],
+				Timelines: [
+					{ Name: "Junior", StartDate: null, EndDate: null },
+					{ StartDate: null, EndDate: null },
+				],
 			},
 		};
 
 		expect(ValidateConfig("Projects.json", projects)).toEqual([]);
+	});
+
+	describe("role validation", () => {
+		const projects = () => loadExample("Projects.json") as any;
+		const role = (overrides: Record<string, unknown> = {}): RoleFile => ({
+			roleId: "software-engineer",
+			config: {
+				JobTitle: "Software Engineer",
+				CVTemplate: "CV.ejs",
+				HomeTemplate: "Home.ejs",
+				ProfileKey: "ExampleProject",
+				PrioritizedProjects: ["ExampleProject"],
+				ExcludedProjects: [],
+				...overrides,
+			},
+		});
+
+		test("reports a project that is neither included nor excluded", () => {
+			const p = projects();
+			p.Second = { Title: "Second", QuickDescription: "x", PagePath: "projects/second", Timelines: [] };
+
+			const errors = ValidateRoles(p, [role()]);
+			expect(errors.some((error) => error.includes('"Second" must be listed'))).toBe(true);
+		});
+
+		test("reports a ProfileKey that is not in PrioritizedProjects", () => {
+			const errors = ValidateRoles(projects(), [role({ ProfileKey: "Other", PrioritizedProjects: [] })]);
+			expect(errors.some((error) => error.includes('ProfileKey "Other" must be included'))).toBe(true);
+		});
+
+		test("reports role overrides that have no matching role file", () => {
+			const p = projects();
+			p.ExampleProject.Roles["data-analyst"] = { QuickDescription: "x" };
+
+			const errors = ValidateRoles(p, [role()]);
+			expect(errors.some((error) => error.includes('"data-analyst"'))).toBe(true);
+		});
+
+		test("reports role bullet overrides that name unknown bullet ids", () => {
+			const p = projects();
+			p.ExampleProject.Roles["software-engineer"] = { BulletPoints: ["does-not-exist"] };
+
+			const errors = ValidateRoles(p, [role()]);
+			expect(errors.some((error) => error.includes('bullet "does-not-exist"'))).toBe(true);
+		});
+
+		test("reports a DefaultRole that has no role file", () => {
+			const errors = ValidateRoles(projects(), [role()], "technical-writer");
+			expect(errors.some((error) => error.includes('DefaultRole "technical-writer"'))).toBe(true);
+		});
+
+		test("schema-invalid role files warn without blocking reference checks", () => {
+			const broken: RoleFile = { roleId: "broken", config: { JobTitle: "Broken" } };
+
+			expect(ValidateRoleSchemas([broken]).length).toBeGreaterThan(0);
+			const p = projects();
+			delete p.ExampleProject.Roles["technical-writer"];
+			expect(ValidateRoles(p, [broken])).toEqual([]);
+		});
 	});
 });

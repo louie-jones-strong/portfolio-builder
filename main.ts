@@ -3,7 +3,8 @@
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { PortfolioBuilder } from "./src/PortfolioBuilder";
-import { ValidateConfig, type ConfigFileName } from "./src/ConfigValidator";
+import { ValidateConfig, ValidateRoleSchemas, ValidateRoles, type ConfigFileName } from "./src/ConfigValidator";
+import { BuildRoles, ReadRoleConfigs } from "./src/ConfigProcessor";
 import { Logger } from "./src/logger";
 
 const logger = new Logger({
@@ -63,11 +64,10 @@ function loadJsonConfig(path: string, fileName: ConfigFileName): any {
 	const config = JSON.parse(readFileSync(path, "utf-8"));
 	const errors = ValidateConfig(fileName, config);
 	if (errors.length > 0) {
-		logger.error(`Config file failed schema validation: ${path}`);
+		logger.warn(`Config file failed schema validation (continuing build): ${path}`);
 		for (const error of errors) {
-			logger.error(`  ${error}`);
+			logger.warn(`  ${error}`);
 		}
-		process.exit(1);
 	}
 	return config;
 }
@@ -96,11 +96,23 @@ async function main() {
 		const projectConfig = loadJsonConfig(join(configDir, "Projects.json"), "Projects.json");
 		const iconsConfig = loadJsonConfig(join(configDir, "Icons.json"), "Icons.json");
 
-		let cvConfig;
-		const cvConfigPath = join(configDir, "CV.json");
-		if (existsSync(cvConfigPath)) {
-			cvConfig = loadJsonConfig(cvConfigPath, "CV.json");
+		const roleFiles = ReadRoleConfigs(join(configDir, "roles"));
+		const roleSchemaErrors = ValidateRoleSchemas(roleFiles);
+		if (roleSchemaErrors.length > 0) {
+			logger.warn("Role configs failed schema validation (continuing build):");
+			for (const error of roleSchemaErrors) {
+				logger.warn(`  ${error}`);
+			}
 		}
+		const roleErrors = ValidateRoles(projectConfig, roleFiles, siteConfig.DefaultRole);
+		if (roleErrors.length > 0) {
+			logger.error("Role configs failed validation:");
+			for (const error of roleErrors) {
+				logger.error(`  ${error}`);
+			}
+			process.exit(1);
+		}
+		const roles = BuildRoles(projectConfig, roleFiles);
 
 		// Create and run builder
 		const builder = new PortfolioBuilder({
@@ -114,9 +126,8 @@ async function main() {
 			rawStaticFolder: siteConfig.Raw_StaticFolder,
 			outputStaticFolder: siteConfig.Output_StaticFolder,
 			siteConfig,
-			projectConfig,
 			iconsConfig,
-			cvConfig,
+			roles,
 			logger,
 		});
 

@@ -10,6 +10,16 @@
 			}
 		],
 		"Skills": ["TypeScript", "Bun"],
-		"Links": {}
+		"Links": {},
+		"BulletPoints": {
+			"shipped-build-pipeline": "Built a static site pipeline with Bun and EJS templates.",
+			"typed-configs": "Validated every config file against a JSON Schema before each build."
+		},
+		"Roles": {
+			"technical-writer": {
+				"QuickDescription": "A documented example project focused on clear, readable outcomes.",
+				"BulletPoints": ["typed-configs"]
+			}
+		}
 	}
 }

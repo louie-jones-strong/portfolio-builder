@@ -25,6 +25,7 @@
     },
   },
   "trustedDependencies": [
+    "sharp",
     "@jti/vale",
   ],
   "packages": {

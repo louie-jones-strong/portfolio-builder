@@ -68,6 +68,7 @@
 		"node": ">=18.0.0"
 	},
 	"trustedDependencies": [
-		"@jti/vale"
+		"@jti/vale",
+		"sharp"
 	]
 }

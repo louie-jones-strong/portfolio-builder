@@ -48,6 +48,7 @@
 	"dependencies": {
 		"@jti/vale": "^1.2.1",
 		"ajv": "^8.20.0",
+		"ajv-formats": "^3.0.1",
 		"ejs": "^3.1.10",
 		"puppeteer-core": "^24.37.5",
 		"sass": "^1.55.0",

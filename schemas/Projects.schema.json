@@ -24,12 +24,12 @@
 					"type": "object",
 					"properties": {
 						"StartDate": {
-							"type": "string",
+							"type": ["string", "null"],
 							"description": "Project start date",
-							"examples": ["September, 2014", "January 2020"]
+							"examples": ["September, 2014", "January 2020", null]
 						},
 						"EndDate": {
-							"type": "string",
+							"type": ["string", "null"],
 							"description": "Project end date",
 							"examples": ["June, 2016", "December 2021"]
 						}

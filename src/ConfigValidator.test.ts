@@ -28,7 +28,12 @@ describe("ConfigValidator", () => {
 
 	test("reports wrong types with the path to the bad value", () => {
 		const projects = {
-			Project1: { Title: "My Project", Timelines: [{ StartDate: "2024-01-01", EndDate: 2024 }] },
+			Project1: {
+				Title: "My Project",
+				QuickDescription: "A project",
+				PagePath: "projects/my-project",
+				Timelines: [{ StartDate: "2024-01-01", EndDate: 2024 }],
+			},
 		};
 
 		const errors = ValidateConfig("Projects.json", projects);
@@ -46,6 +51,8 @@ describe("ConfigValidator", () => {
 		const projects = {
 			Project1: {
 				Title: "My Project",
+				QuickDescription: "A project",
+				PagePath: "projects/my-project",
 				Thumbnail: "Public/Assets/project/thumb",
 				Timelines: [{ StartDate: null, EndDate: null }],
 			},

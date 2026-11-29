@@ -1,10 +1,12 @@
 import Ajv from "ajv";
+import addFormats from "ajv-formats";
 import siteSchema from "../schemas/Site.schema.json";
 import projectsSchema from "../schemas/Projects.schema.json";
 import iconsSchema from "../schemas/Icons.schema.json";
 import cvSchema from "../schemas/CV.schema.json";
 
 const ajv = new Ajv({ allErrors: true, allowUnionTypes: true });
+addFormats(ajv);
 
 const validators = {
 	"Site.json": ajv.compile(siteSchema),
